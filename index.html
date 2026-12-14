@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grimoire de l'année</title>
+<meta name="theme-color" content="#1d1520">
+<meta name="description" content="Tracker annuel : une case par jour, coloriée selon ta légende.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grimoire">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#1d1520;--bg2:#2a1f2e;--pap:#f2e8d2;--pap2:#e6d8b8;--ink:#2a1d14;--line:#6b5640;--gold:#d4a843;--txt:#f1e6cf;--mut:#b9a98c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cinzel Decorative",Georgia,serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:calc(18px + env(safe-area-inset-top)) 0 8px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+h1{font-size:clamp(26px,6vw,44px);color:var(--gold)}
+.yr{display:flex;align-items:center;gap:2px;background:var(--bg2);border-radius:999px;padding:0 4px}
+.yr b{font:700 20px Alegreya,serif;min-width:3.2em;text-align:center}
+.yr button{width:44px;font-size:22px;color:var(--gold)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--gold);color:#1d1520;font-weight:700;border-radius:999px;padding:0 18px}
+.ghost{border:1.5px solid #5a4766;border-radius:999px;padding:0 16px;color:var(--txt)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px;background:var(--bg2);color:var(--mut)}
+.tab[aria-selected=true]{background:var(--pap);color:var(--ink);font-weight:700}
+.tab i{width:12px;height:12px;border-radius:3px;background:var(--d);display:block;box-shadow:inset 0 0 0 1px #0004}
+.tab.add{color:var(--gold);border:1.5px dashed #5a4766;background:none}
+.st{font-size:14px;color:var(--mut)}
+</style>
+<header class="w">
+  <div class="hd">
+    <h1>Grimoire de l'année</h1>
+    <div class="yr"><button id="yp" aria-label="Année précédente">‹</button><b id="yv"></b><button id="yn" aria-label="Année suivante">›</button></div>
+  </div>
+  <div class="hd" style="margin-top:12px">
+    <div class="acts"><button class="btn" id="today">Remplir aujourd'hui</button><button class="ghost" id="bk">Sauvegarde</button><button class="ghost" id="ins" hidden>Installer l'appli</button></div>
+    <span class="st" id="st">Enregistré sur cet appareil</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Trackers"></nav>
+</header>
+
+<style>
+.page{background:var(--pap);color:var(--ink);border-radius:6px 14px 14px 6px;padding:18px 16px 22px;box-shadow:0 18px 50px #0008,inset 10px 0 18px -10px #0005;display:grid;gap:18px 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.page{grid-template-columns:minmax(0,560px) minmax(0,1fr);padding:28px 36px}}
+.ttl{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.ttl h2{flex:1;text-align:center;font-size:clamp(24px,5vw,40px)}
+.ttl h2 span{display:inline-block;padding:4px 22px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.ed{width:44px;border-radius:50%;border:1.5px solid var(--line);color:var(--ink);font-size:18px}
+.g{display:grid;grid-template-columns:26px repeat(12,minmax(0,1fr));gap:1px;background:var(--line);border:1.5px solid var(--ink);user-select:none;-webkit-user-select:none}
+.g>*{background:var(--pap)}
+.g .h{font:700 13px Alegreya,serif;text-align:center;padding:3px 0;background:var(--pap2)}
+.g .n{font-size:12px;text-align:right;padding-right:4px;display:flex;align-items:center;justify-content:flex-end;background:var(--pap2)}
+.c{min-height:0;aspect-ratio:1.5;padding:0;border:0;border-radius:0;background:var(--c,var(--pap));transition:background .25s}
+.c.x{background:repeating-linear-gradient(45deg,#cbbb98 0 2px,var(--pap2) 2px 6px);pointer-events:none}
+.c.t{outline:2.5px solid var(--ink);outline-offset:-2px;position:relative;z-index:1}
+.side{display:flex;flex-direction:column;gap:14px}
+.lg{display:grid;gap:4px}
+.lg button{display:flex;align-items:center;gap:12px;text-align:left;border-radius:10px;padding:2px 10px;border:2px solid transparent;color:var(--ink)}
+.lg button[aria-pressed=true]{border-color:var(--ink);background:#fff6}
+.lg i{width:28px;height:22px;border-radius:4px;background:var(--c);border:1.5px solid var(--ink);flex:none}
+.lg i.er{background:repeating-linear-gradient(45deg,#fff 0 3px,#d9c9a6 3px 6px)}
+.lg small{margin-left:auto;color:var(--line)}
+.hint{font-size:15px;color:var(--line);margin:0}
+.undo{align-self:flex-start;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;color:var(--ink)}
+.undo:disabled{opacity:.4}
+.deco{width:min(260px,70%);align-self:center;margin-top:auto}
+</style>
+<main class="w">
+  <section class="page" id="page">
+    <div class="ttl"><span style="width:44px"></span><h2><span id="tn"></span></h2><button class="ed" id="edit" aria-label="Modifier ce tracker">✎</button></div>
+    <div class="g" id="grid"></div>
+    <div class="side">
+      <p class="hint">Choisis une couleur, puis touche les cases. Touche à nouveau une case de la même couleur pour l'effacer.</p>
+      <div class="lg" id="lg"></div>
+      <button class="undo" id="undo" disabled>↶ Annuler</button>
+      <div class="deco" id="deco" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<style>
+.stats{padding:34px 0 calc(60px + env(safe-area-inset-bottom))}
+.stats h3{font-size:clamp(22px,4vw,30px);color:var(--gold);margin-bottom:18px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.kp div{background:var(--bg2);border-radius:12px;padding:14px 16px}
+.kp b{display:block;font-size:clamp(28px,6vw,40px);line-height:1.1;color:var(--txt)}
+.kp span{color:var(--mut);font-size:15px}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:12px;align-items:center}
+.br .tr{height:16px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.br .tr i{display:block;height:100%;background:var(--c);border-radius:4px}
+.br em{font-style:normal;color:var(--mut);text-align:right;font-size:15px}
+.mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:26px}
+.mo div{display:flex;flex-direction:column-reverse;height:90px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.mo i{display:block;background:var(--c)}
+.mo span{text-align:center;font-size:13px;color:var(--mut)}
+</style>
+<section class="w stats">
+  <h3 id="sh">Bilan de l'année</h3>
+  <div class="kp" id="kp"></div>
+  <div class="bars" id="bars"></div>
+  <div class="mo" id="mo"></div>
+  <div class="mo" id="mol" style="margin-top:4px"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;display:none;z-index:9}
+.ov.on{display:block}
+.sh{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--pap);color:var(--ink);border-radius:18px 18px 0 0;padding:20px 18px 28px;z-index:10;transform:translateY(105%);transition:transform .25s;max-width:640px;margin:0 auto}
+.sh.on{transform:none}
+.sh h3{font-size:24px;margin-bottom:14px}
+.sh .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sh input[type=text],.sh textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fffaf0;color:var(--ink)}
+.sh input[type=color]{width:48px;height:44px;border:1.5px solid var(--line);border-radius:8px;padding:2px;background:#fffaf0;flex:none}
+.sh .b2{border:1.5px solid var(--ink);border-radius:999px;padding:0 16px;color:var(--ink)}
+.sh .b1{background:var(--ink);color:var(--pap);border-radius:999px;padding:0 20px;font-weight:700}
+.sh .dn{color:#a3262b;border-color:#a3262b}
+.sh .x{width:44px;flex:none;color:#a3262b;font-size:20px}
+.sh label{font-weight:700;display:block;margin:14px 0 6px}
+.dc{display:flex;gap:8px;flex-wrap:wrap}
+.dc button{width:64px;height:56px;border:2px solid transparent;border-radius:10px;padding:4px}
+.dc button[aria-pressed=true]{border-color:var(--ink);background:#fff6}
+.ft{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.td{border-top:1px solid var(--pap2);padding:12px 0}
+.td h4{margin:0 0 8px;font-size:18px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{display:flex;align-items:center;gap:6px;border:1.5px solid var(--pap2);border-radius:999px;padding:0 12px;min-height:40px;font-size:15px;color:var(--ink)}
+.ch button i{width:14px;height:14px;border-radius:3px;background:var(--c);border:1px solid var(--ink)}
+.ch button[aria-pressed=true]{border-color:var(--ink);background:#fff8;font-weight:700}
+.sh img{max-width:100%;border:1px solid var(--line);margin-top:12px}
+.msg{font-size:15px;color:var(--line)}
+</style>
+<div class="ov" id="ov"></div>
+<div class="sh" id="sh2" role="dialog" aria-modal="true"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MO=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MOL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const SK='grimoire-v1';
+const S_='stroke="#2a1d14" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const DECO={
+coffre:`<svg viewBox="0 0 120 100"><g ${S_}><path d="M18 52h84v38H18z" fill="#8a4b2f"/><path d="M18 52q0-28 42-28t42 28z" fill="#a65a37"/><path d="M18 52h84M38 28v62M82 28v62" fill="none"/><rect x="52" y="56" width="16" height="18" rx="2" fill="#e0b84a"/><path d="M60 62v6"/></g></svg>`,
+bougies:`<svg viewBox="0 0 120 100"><g ${S_}><path d="M20 92h80" fill="none"/><rect x="36" y="40" width="18" height="52" rx="3" fill="#efe2c0"/><rect x="64" y="56" width="16" height="36" rx="3" fill="#efe2c0"/><path d="M45 40v-6M72 56v-6" fill="none"/><path d="M45 34q-7-9 0-20q7 11 0 20z" fill="#f2a93b"/><path d="M72 50q-6-8 0-17q6 9 0 17z" fill="#f2a93b"/><path d="M36 50q5 4 6 12M80 64q-4 3-5 9" fill="none"/></g></svg>`,
+epee:`<svg viewBox="0 0 120 100"><g ${S_}><path d="M22 92q4-22 20-26q8-12 22-8q16-4 24 10q10 6 12 24z" fill="#9a958c"/><path d="M58 64V14l4-6 4 6v50z" fill="#dfe3e6"/><path d="M48 22h28" fill="none" stroke-width="5"/><path d="M62 22V6" fill="none" stroke-width="4"/><circle cx="62" cy="5" r="3" fill="#d4a843"/><path d="M40 80l8-4M78 82l10-2" fill="none"/></g></svg>`,
+lune:`<svg viewBox="0 0 120 100"><g ${S_}><path d="M66 14a36 36 0 1 0 30 58a30 30 0 1 1-30-58z" fill="#e8c35a"/><path d="M24 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f2e8d2"/><path d="M100 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2e8d2"/></g></svg>`,
+potion:`<svg viewBox="0 0 120 100"><g ${S_}><path d="M50 8h20M53 8v24L30 70q-8 22 14 24h32q22-2 14-24L67 32V8" fill="#efe2c0"/><path d="M38 62h44l8 12q4 18-14 18H44q-18 0-14-18z" fill="#3fa1c9"/><circle cx="52" cy="76" r="4" fill="#bfe3dc"/><circle cx="66" cy="70" r="2.5" fill="#bfe3dc"/></g></svg>`
+};
+const DEF=[
+['humeur','Suivi de l\'humeur','coffre',[['Heureux','#f39c3c'],['Calme','#6cc0b0'],['Neutre','#d9cfa8'],['Triste','#5a7fc1'],['Énervé','#c9443b'],['Fatigué','#8a5aa8']]],
+['hydratation','Suivi de l\'hydratation','potion',[['Plus de 2 litres','#1f6fa8'],['1,5 à 2 litres','#3fa1c9'],['1 à 1,5 litre','#7fcbd6'],['0,5 à 1 litre','#bfe3dc'],['Moins de 0,5 litre','#e9cf8e']]],
+['sport','Suivi du sport','epee',[['Musculation','#b8323b'],['Course à pied','#e86a8a'],['Marche','#f2a7b8'],['Natation','#3a8fc2'],['Yoga','#8f5bb0'],['Étirements','#e8b04a'],['Repos','#c4b89a'],['Autre','#6b8f5a']]],
+['sommeil','Suivi du sommeil','lune',[['Plus de 10 h','#2c4f8a'],['8 h à 10 h','#3c9e8f'],['6 h à 8 h','#7ccbb0'],['4 h à 6 h','#e8c04a'],['Moins de 4 h','#d9622b']]],
+['reves','Suivi des rêves','bougies',[['Rêve joyeux','#f2c14a'],['Rêve étrange','#b06ad1'],['Cauchemar','#c23a4a'],['Pas de rêve','#3a2c48']]],
+['stress','Suivi du stress','coffre',[['Intense','#b52f2f'],['Élevé','#e07a3a'],['Modéré','#e8c95a'],['Faible','#9cc46a'],['Aucun','#3f9a5a']]]
+].map(([id,name,deco,o])=>({id,name,deco,opts:o.map(([label,color],i)=>({id:'o'+i,label,color}))}));
+
+const now=new Date();
+const TY=now.getFullYear(),TM=now.getMonth(),TD=now.getDate();
+let S={trackers:JSON.parse(JSON.stringify(DEF)),cells:{},saved:false};
+try{const r=JSON.parse(localStorage.getItem(SK));if(r&&r.trackers&&r.trackers.length)S=r}catch(e){}
+const cur={tid:S.trackers[0].id,year:TY,brush:null};
+const undoS=[];
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const T=()=>S.trackers.find(t=>t.id===cur.tid)||S.trackers[0];
+const ck=(tid,y)=>tid+'_'+y;
+const cells=(tid,y)=>S.cells[ck(tid,y)]||{};
+const opt=(t,id)=>t.opts.find(o=>o.id===id);
+
+/* ---------- stockage (local, dans ce navigateur) ---------- */
+const status=t=>{$('#st').textContent=t};
+function local(){try{localStorage.setItem(SK,JSON.stringify(S));status('Enregistré sur cet appareil')}catch(e){status('Enregistrement impossible : exporte une sauvegarde')}}
+const q=()=>{},saveT=()=>{},saveC=()=>{},uploadAll=()=>{};
+function ensure(){S.saved=true}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- rendu ---------- */
+function render(){renderTabs();renderPage();renderStats()}
+function renderTabs(){
+  $('#yv').textContent=cur.year;
+  $('#tabs').innerHTML=S.trackers.map(t=>`<button class="tab" role="tab" data-t="${esc(t.id)}" aria-selected="${t.id===cur.tid}" style="--d:${esc(t.opts[0]?.color||'#888')}"><i></i>${esc(t.name.replace(/^Suivi (de l'|du |des |de la )/i,'').replace(/^./,c=>c.toUpperCase()))}</button>`).join('')+'<button class="tab add" id="add">+ Nouveau</button>';
+}
+function renderPage(){
+  const t=T(),c=cells(t.id,cur.year);
+  if(cur.brush!=='erase'&&!opt(t,cur.brush))cur.brush=t.opts[0]?.id||'erase';
+  $('#tn').textContent=t.name;
+  let h='<div class="h"></div>'+MO.map(m=>`<div class="h">${m}</div>`).join('');
+  for(let d=1;d<=31;d++){
+    h+=`<div class="n">${d}</div>`;
+    for(let m=0;m<12;m++){
+      const k=m+'-'+d,o=opt(t,c[k]),x=d>dim(cur.year,m),td=cur.year===TY&&m===TM&&d===TD;
+      h+=`<button class="c${x?' x':''}${td?' t':''}" data-k="${k}" ${x?'tabindex="-1" aria-hidden="true"':`aria-label="${d} ${MOL[m]}${o?' : '+esc(o.label):''}"`}${o?` style="--c:${esc(o.color)}"`:''}></button>`;
+    }
+  }
+  $('#grid').innerHTML=h;
+  const n={};for(const k in c)n[c[k]]=(n[c[k]]||0)+1;
+  $('#lg').innerHTML=t.opts.map(o=>`<button data-o="${esc(o.id)}" aria-pressed="${cur.brush===o.id}" style="--c:${esc(o.color)}"><i></i>${esc(o.label)}<small>${n[o.id]||''}</small></button>`).join('')+`<button data-o="erase" aria-pressed="${cur.brush==='erase'}"><i class="er"></i>Gomme</button>`;
+  $('#deco').innerHTML=DECO[t.deco]||DECO.coffre;
+  $('#undo').disabled=!undoS.length;
+}
+function streak(c){
+  let y=cur.year,m,d;
+  if(y===TY){m=TM;d=TD;if(!c[m+'-'+d]){d--;if(!d){m--;if(m<0)return 0;d=dim(y,m)}}}else if(y<TY){m=11;d=31}else return 0;
+  let s=0;while(m>=0&&c[m+'-'+d]){s++;d--;if(!d){m--;if(m>=0)d=dim(y,m)}}return s;
+}
+function renderStats(){
+  const t=T(),c=cells(t.id,cur.year),y=cur.year;
+  const tot=(y%4===0&&y%100!==0)||y%400===0?366:365;
+  const n={};let f=0;for(const k in c)if(opt(t,c[k])){n[c[k]]=(n[c[k]]||0)+1;f++}
+  const top=t.opts.slice().sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))[0];
+  $('#sh').textContent='Bilan '+y+' — '+t.name.replace(/^Suivi /,'');
+  $('#kp').innerHTML=[[f+' / '+tot,'jours remplis'],[streak(c)+' j','série en cours'],[f&&top?esc(top.label):'—','le plus fréquent']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  const mx=Math.max(1,...Object.values(n));
+  $('#bars').innerHTML=t.opts.map(o=>{const v=n[o.id]||0;return `<div class="br" style="--c:${esc(o.color)}"><span>${esc(o.label)}</span><div class="tr"><i style="width:${v/mx*100}%"></i></div><em>${v} · ${f?Math.round(v/f*100):0} %</em></div>`}).join('');
+  $('#mo').innerHTML=MO.map((_,m)=>{const dm=dim(y,m);return '<div>'+t.opts.map(o=>{let v=0;for(let d=1;d<=dm;d++)if(c[m+'-'+d]===o.id)v++;return v?`<i style="--c:${esc(o.color)};height:${v/dm*100}%"></i>`:''}).join('')+'</div>'}).join('');
+  $('#mol').innerHTML=MO.map(m=>`<span>${m}</span>`).join('');
+}
+
+/* ---------- peinture ---------- */
+function setCell(tid,y,k,v,rec=true){
+  const key=ck(tid,y),c=S.cells[key]||(S.cells[key]={}),prev=c[k];
+  if(v)c[k]=v;else delete c[k];
+  if(rec){undoS.push({tid,y,k,prev});if(undoS.length>200)undoS.shift()}
+  ensure();saveC(key);local();
+}
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('.c');if(!b||b.classList.contains('x'))return;
+  const t=T(),k=b.dataset.k,c=cells(t.id,cur.year);
+  const v=cur.brush==='erase'||c[k]===cur.brush?null:cur.brush;
+  setCell(t.id,cur.year,k,v);
+  const o=opt(t,v);if(o)b.style.setProperty('--c',o.color);else b.style.removeProperty('--c');
+  const [m,d]=k.split('-');b.setAttribute('aria-label',d+' '+MOL[m]+(o?' : '+o.label:''));
+  renderStats();refreshCounts();$('#undo').disabled=false;
+});
+function refreshCounts(){const t=T(),c=cells(t.id,cur.year),n={};for(const k in c)n[c[k]]=(n[c[k]]||0)+1;
+  document.querySelectorAll('#lg button[data-o]').forEach(b=>{const s=b.querySelector('small');if(s)s.textContent=n[b.dataset.o]||''})}
+$('#lg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.brush=b.dataset.o;
+  document.querySelectorAll('#lg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#undo').addEventListener('click',()=>{const u=undoS.pop();if(!u)return;setCell(u.tid,u.y,u.k,u.prev,false);cur.tid=u.tid;cur.year=u.y;render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='add'){const t={id:uid(),name:'Nouveau suivi',deco:'bougies',opts:[{id:uid(),label:'Oui',color:'#3f9a5a'},{id:uid(),label:'Un peu',color:'#e8c95a'},{id:uid(),label:'Non',color:'#c23a4a'}]};
+    S.trackers.push(t);cur.tid=t.id;S.saved=false;ensure();local();render();editor();return}
+  cur.tid=b.dataset.t;render()});
+$('#yp').onclick=()=>{cur.year--;render()};
+$('#yn').onclick=()=>{cur.year++;render()};
+
+/* ---------- feuilles ---------- */
+const sh=$('#sh2'),ov=$('#ov');
+function open(h){sh.innerHTML=h;sh.classList.add('on');ov.classList.add('on');sh.scrollTop=0}
+function close(){sh.classList.remove('on');ov.classList.remove('on')}
+ov.onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function todaySheet(){
+  open(`<h3>Aujourd'hui, ${TD} ${MOL[TM]}</h3>`+S.trackers.map(t=>{const v=cells(t.id,TY)[TM+'-'+TD];
+    return `<div class="td"><h4>${esc(t.name)}</h4><div class="ch">${t.opts.map(o=>`<button data-t="${esc(t.id)}" data-o="${esc(o.id)}" aria-pressed="${v===o.id}" style="--c:${esc(o.color)}"><i></i>${esc(o.label)}</button>`).join('')}</div></div>`}).join('')+`<div class="ft"><button class="b1" data-close>Terminé</button></div>`);
+}
+$('#today').onclick=todaySheet;
+
+let draft=null,delArm=false;
+function editor(){
+  const t=T();draft=JSON.parse(JSON.stringify(t));delArm=false;drawEd();
+}
+function drawEd(){
+  open(`<h3>Modifier le tracker</h3>
+  <label for="en">Nom</label><input type="text" id="en" value="${esc(draft.name)}">
+  <label>Illustration</label><div class="dc">${Object.keys(DECO).map(k=>`<button data-dc="${k}" aria-pressed="${draft.deco===k}" aria-label="${k}">${DECO[k]}</button>`).join('')}</div>
+  <label>Légende</label><div id="eo">${draft.opts.map((o,i)=>`<div class="row"><input type="color" data-i="${i}" value="${esc(o.color)}" aria-label="Couleur"><input type="text" data-i="${i}" value="${esc(o.label)}" aria-label="Libellé"><button class="x" data-rm="${i}" aria-label="Supprimer l'option">✕</button></div>`).join('')}</div>
+  <button class="b2" id="ao">+ Ajouter une option</button>
+  <div class="ft"><button class="b1" id="es">Enregistrer</button><button class="b2" data-mv="-1">← Déplacer</button><button class="b2" data-mv="1">Déplacer →</button><button class="b2 dn" id="ex">${delArm?'Confirmer la suppression':'Supprimer ce tracker'}</button></div>`);
+}
+function readEd(){const n=sh.querySelector('#en');if(n)draft.name=n.value;
+  sh.querySelectorAll('#eo input').forEach(i=>{const o=draft.opts[i.dataset.i];if(i.type==='color')o.color=i.value;else o.label=i.value})}
+
+sh.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close'))return close();
+  if(b.dataset.t&&b.dataset.o){const c=cells(b.dataset.t,TY),k=TM+'-'+TD,v=c[k]===b.dataset.o?null:b.dataset.o;
+    setCell(b.dataset.t,TY,k,v);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',v!==null&&x===b));render();return}
+  if(b.dataset.dc){readEd();draft.deco=b.dataset.dc;drawEd();return}
+  if(b.dataset.rm){readEd();draft.opts.splice(+b.dataset.rm,1);drawEd();return}
+  if(b.id==='ao'){readEd();draft.opts.push({id:uid(),label:'Nouvelle option',color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')});drawEd();return}
+  if(b.id==='es'){readEd();draft.name=draft.name.trim()||'Sans titre';draft.opts=draft.opts.filter(o=>o.label.trim());
+    const i=S.trackers.findIndex(t=>t.id===draft.id);S.trackers[i]=draft;S.saved=true;saveT();local();close();render();return}
+  if(b.dataset.mv){const i=S.trackers.findIndex(t=>t.id===draft.id),j=i+ +b.dataset.mv;if(j<0||j>=S.trackers.length)return;
+    [S.trackers[i],S.trackers[j]]=[S.trackers[j],S.trackers[i]];S.saved=true;saveT();local();renderTabs();return}
+  if(b.id==='ex'){if(S.trackers.length<2)return;if(!delArm){delArm=true;readEd();drawEd();return}
+    const id=draft.id;S.trackers=S.trackers.filter(t=>t.id!==id);
+    for(const k of Object.keys(S.cells))if(k.startsWith(id+'_')){delete S.cells[k];q('c_'+k,null)}
+    q('t_'+id,null);S.saved=true;saveT();local();cur.tid=S.trackers[0].id;close();render();return}
+  if(b.id==='xj')return exportJSON();
+  if(b.id==='xp')return exportPNG();
+  if(b.id==='cp'){const ta=sh.querySelector('textarea');navigator.clipboard.writeText(ta.value).then(()=>msg('Copié.'),()=>{ta.select();msg('Sélectionné : copie-le avec ton clavier.')});return}
+  if(b.id==='im')return importJSON();
+});
+$('#edit').onclick=editor;
+
+const msg=t=>{const m=sh.querySelector('.msg');if(m)m.textContent=t};
+function backup(){
+  open(`<h3>Sauvegarde</h3>
+  <p>Tes trackers sont enregistrés dans ce navigateur, sur cet appareil uniquement. Exporte-les régulièrement pour garder une copie, ou pour les transférer sur un autre appareil avec « Importer ».</p>
+  <div class="ft"><button class="b1" id="xj">Exporter les données (JSON)</button><button class="b2" id="xp">Image du tracker affiché</button></div>
+  <label for="ta">Données</label><textarea id="ta" rows="5">${esc(JSON.stringify({trackers:S.trackers,cells:S.cells}))}</textarea>
+  <div class="ft"><button class="b2" id="cp">Copier</button><button class="b2" id="im">Importer le texte collé</button><label class="b2" style="display:flex;align-items:center;margin:0;font-weight:400;cursor:pointer">Importer un fichier<input type="file" id="fi" accept=".json,application/json" hidden></label></div>
+  <p class="msg"></p><div id="pv"></div>`);
+  sh.querySelector('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.querySelector('textarea').value=await f.text();importJSON()};
+}
+$('#bk').onclick=backup;
+async function dl(filename,data){
+  try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/json'});const u=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Fichier enregistré.');return true}
+  catch(e){return false}
+}
+async function exportJSON(){const s=JSON.stringify({trackers:S.trackers,cells:S.cells},null,1);
+  if(!await dl('grimoire-'+TY+'.json',s))msg('Le téléchargement n\'est pas disponible ici : utilise « Copier ».')}
+function importJSON(){
+  try{const r=JSON.parse(sh.querySelector('textarea').value);if(!Array.isArray(r.trackers)||!r.trackers.length||typeof r.cells!=='object')throw 0;
+    S={trackers:r.trackers,cells:r.cells,saved:true};uploadAll();local();cur.tid=S.trackers[0].id;render();msg('Données importées.')}
+  catch(e){msg('Ce texte n\'est pas une sauvegarde valide.')}
+}
+async function exportPNG(){
+  const t=T(),c=cells(t.id,cur.year),cw=34,chh=22,x0=60,y0=110,W=x0+12*cw+300,H=y0+31*chh+50;
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);
+  g.fillStyle='#f2e8d2';g.fillRect(0,0,W,H);g.fillStyle='#2a1d14';g.textAlign='center';
+  g.font='700 30px "Cinzel Decorative", Georgia';g.fillText(t.name,W/2,50);g.font='18px Alegreya, Georgia';g.fillText(String(cur.year),W/2,78);
+  g.font='700 13px Alegreya, Georgia';MO.forEach((m,i)=>g.fillText(m,x0+i*cw+cw/2,y0-6));
+  g.textAlign='right';g.font='12px Alegreya, Georgia';
+  for(let d=1;d<=31;d++){g.fillStyle='#2a1d14';g.fillText(d,x0-8,y0+(d-1)*chh+15);
+    for(let m=0;m<12;m++){const X=x0+m*cw,Y=y0+(d-1)*chh,o=opt(t,c[m+'-'+d]);
+      g.fillStyle=d>dim(cur.year,m)?'#d9c9a6':o?o.color:'#f2e8d2';g.fillRect(X,Y,cw,chh);g.strokeStyle='#6b5640';g.lineWidth=1;g.strokeRect(X+.5,Y+.5,cw,chh)}}
+  g.textAlign='left';g.font='16px Alegreya, Georgia';
+  t.opts.forEach((o,i)=>{const Y=y0+i*34;g.fillStyle=o.color;g.fillRect(x0+12*cw+30,Y,28,22);g.strokeStyle='#2a1d14';g.strokeRect(x0+12*cw+30.5,Y+.5,28,22);g.fillStyle='#2a1d14';g.fillText(o.label,x0+12*cw+68,Y+16)});
+  const url=cv.toDataURL('image/png');sh.querySelector('#pv').innerHTML=`<img src="${url}" alt="Aperçu du tracker">`;
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!await dl(t.name.replace(/[^\p{L}\d ]/gu,'').trim()+' '+cur.year+'.png',blob))msg('Appuie longuement sur l\'image pour l\'enregistrer.');
+}
+
+/* ---------- PWA ---------- */
+let ip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ins').hidden=false});
+$('#ins').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#ins').hidden=true};
+addEventListener('appinstalled',()=>{$('#ins').hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* changement de jour quand l'appli reste ouverte */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==TD)location.reload()});
+
+render();
+local();
+}
+</script>
+</body>
+</html>
